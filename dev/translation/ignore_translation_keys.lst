@@ -1035,3 +1035,5 @@ Civility
 IntracommReportList
 PrintTestDesc
 PrintingDriverDesc
+# SPE THERSANE: keys of the module custom/thersane (loaded with thersane@thersane), used by core files
+TSCreateBillsRefSupplierOneBill
