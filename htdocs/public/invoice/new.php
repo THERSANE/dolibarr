@@ -534,7 +534,7 @@ if (!$action || $action == 'create') {
 	print '<tr id="trsiret"><td class="fieldrequired">'.$langs->trans("companyBusinessNumber").'</td><td><input type="text" name="idprof2" class="minwidth150" value="'.dol_escape_htmltag(GETPOST('idprof2')).'"></td></tr>'."\n";
 
 	//Tva_intra
-	print '<tr id="trtva"><td>'.$langs->trans("companyTIN").'</td><td><input type="text" name="tva_intra" class="minwidth150" value="'.dol_escape_htmltag(GETPOST('tva_intra')).'"></td></tr>'."\n";
+	print '<tr id="trtva"><td>'.$langs->trans("companyTIN").'</td><td><input type="text" name="tva_intra" class="minwidth150" data-pastenospace="1" value="'.dol_escape_htmltag(GETPOST('tva_intra')).'"></td></tr>'."\n";
 
 	print '<tr><td colspan="2"><hr></td></tr>';
 

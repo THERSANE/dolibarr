@@ -1542,7 +1542,8 @@ jQuery(document).ready(function() {
 	// makes the maxlength of the field apply to the id itself instead of to its presentation: without
 	// this the browser silently truncates the paste and the user records an id short of a few digits.
 	// Same for the dots of a field marked with data-profidnodot (SIREN "849.943.618").
-	// data-pastenospace does the same for other ids that never hold a space (IBAN "FR76 3000 6000 ...", BIC).
+	// data-pastenospace does the same for other ids that never hold a space (IBAN "FR76 3000 6000 ...", BIC,
+	// intra-community VAT number "FR 16 828654673").
 	jQuery(document).on("paste", "input[data-profidnospace], input[data-profidnodot], input[data-pastenospace]", function(event) {
 		var clipboardData = (event.originalEvent || event).clipboardData;
 		if (!clipboardData) {
