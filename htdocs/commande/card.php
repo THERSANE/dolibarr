@@ -270,6 +270,8 @@ if (empty($reshook)) {
 			} else {
 				$result = $object->set_reopen($user);
 				if ($result > 0) {
+					// SPE THERSANE: reload, a trigger may keep the order billed (module thersane)
+					$object->fetch($object->id);
 					setEventMessages($langs->trans('OrderReopened', $object->ref), null);
 				} else {
 					setEventMessages($object->error, $object->errors, 'errors');
@@ -628,11 +630,18 @@ if (empty($reshook)) {
 			}
 		}
 	} elseif ($action == 'classifybilled' && $usercancreate) {
-		$ret = $object->classifyBilled($user);
+		// SPE THERSANE: the option forbids to classify billed an order without validated invoice
+		if (getDolGlobalString('ORDER_DISABLE_CLASSIFY_BILLED_FROM_ORDER') && !thersaneOrderHasValidatedInvoice($db, $object)) {
+			$langs->load('admin');
+			setEventMessages($langs->trans('InvoiceClassifyBilledSupplierOrderWithoutInvoice'), null, 'errors');
+		} else {
+			$ret = $object->classifyBilled($user);
 
-		if ($ret < 0) {
-			setEventMessages($object->error, $object->errors, 'errors');
+			if ($ret < 0) {
+				setEventMessages($object->error, $object->errors, 'errors');
+			}
 		}
+		// FIN SPE THERSANE
 	} elseif ($action == 'classifyunbilled' && $usercancreate) {
 		$ret = $object->classifyUnBilled($user);
 		if ($ret < 0) {
@@ -3636,7 +3645,8 @@ if ($action == 'create' && $usercancreate) {
 				 */
 				if (!isModEnabled('facture') || $user->hasRight('facture', 'creer')) {
 					if ($object->status > Commande::STATUS_DRAFT && !$object->billed && $object->total_ttc >= 0) {
-						if ($usercancreate && $object->status >= Commande::STATUS_VALIDATED && !getDolGlobalString('ORDER_DISABLE_CLASSIFY_BILLED_FROM_ORDER') && !getDolGlobalString('WORKFLOW_BILL_ON_SHIPMENT')) {
+						// The option only forbids to classify billed an order WITHOUT invoice
+						if ($usercancreate && $object->status >= Commande::STATUS_VALIDATED && (!getDolGlobalString('ORDER_DISABLE_CLASSIFY_BILLED_FROM_ORDER') || thersaneOrderHasValidatedInvoice($db, $object)) && !getDolGlobalString('WORKFLOW_BILL_ON_SHIPMENT')) {
 							print dolGetButtonAction('', $langs->trans('ClassifyBilled'), 'default', $_SERVER["PHP_SELF"] . '?action=classifybilled&amp;token=' . newToken() . '&amp;id=' . $object->id, '');
 						}
 					}
@@ -3754,3 +3764,34 @@ if ($action == 'create' && $usercancreate) {
 // End of page
 llxFooter();
 $db->close();
+
+/**
+ * SPE THERSANE
+ * Tell if an order is linked to at least one validated invoice (credit notes excluded)
+ *
+ * @param	DoliDB		$db		Database handler
+ * @param	Commande	$order	Order
+ * @return	bool				True if at least one validated or paid invoice is linked
+ */
+function thersaneOrderHasValidatedInvoice($db, $order)
+{
+	if (empty($order->id)) {
+		return false;
+	}
+
+	$sql = "SELECT f.rowid FROM ".MAIN_DB_PREFIX."facture as f";
+	$sql .= " INNER JOIN ".MAIN_DB_PREFIX."element_element as ee ON (";
+	$sql .= " (ee.sourcetype = 'commande' AND ee.fk_source = ".((int) $order->id)." AND ee.targettype = 'facture' AND ee.fk_target = f.rowid)";
+	$sql .= " OR (ee.targettype = 'commande' AND ee.fk_target = ".((int) $order->id)." AND ee.sourcetype = 'facture' AND ee.fk_source = f.rowid))";
+	$sql .= " WHERE f.fk_statut IN (1, 2)";	// Facture::STATUS_VALIDATED, STATUS_CLOSED (paid), abandoned (3) excluded
+	$sql .= " AND f.type <> 2";	// Facture::TYPE_CREDIT_NOTE
+	$sql .= " LIMIT 1";
+
+	$resql = $db->query($sql);
+	if (!$resql) {
+		dol_syslog(__FUNCTION__.' '.$db->lasterror(), LOG_ERR);
+		return false;
+	}
+
+	return ($db->num_rows($resql) > 0);
+}
