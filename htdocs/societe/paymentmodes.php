@@ -900,7 +900,9 @@ if (getDolGlobalString('MAIN_HTML_TITLE') && preg_match('/thirdpartynameonly/', 
 }
 $help_url = '';
 
-llxHeader('', $title, $help_url);
+$arrayofjs = empty($conf->use_javascript_ajax) ? array() : array('/core/js/lib_bankaccount.js');	// Live check of the IBAN and BIC fields
+llxHeader('', $title, $help_url, '', 0, 0, $arrayofjs);
+print getBankFieldCheckLangs();
 
 $head = societe_prepare_head($object);
 
@@ -2057,7 +2059,7 @@ if ($socid && $action == 'edit' && $permissiontoaddupdatepaymentinformation) {
 			print $langs->trans($val);
 		}
 		print '</td>';
-		print '<td><input size="'.$size.'" type="text" class="flat" name="'.$name.'"'.(in_array($name, array('iban', 'bic')) ? ' data-pastenospace="1"' : '').' value="'.$content.'"></td>';
+		print '<td><input size="'.$size.'" type="text" class="flat" name="'.$name.'"'.(in_array($name, array('iban', 'bic')) ? ' data-pastenospace="1" data-bankfield="'.$name.'"' : '').' value="'.$content.'"></td>';
 		print '</tr>';
 	}
 
@@ -2238,7 +2240,7 @@ if ($socid && $action == 'create' && $permissiontoaddupdatepaymentinformation) {
 			print $langs->trans($val);
 		}
 		print '</td>';
-		print '<td><input size="'.$size.'" type="text" class="flat" name="'.$name.'"'.(in_array($name, array('iban', 'bic')) ? ' data-pastenospace="1"' : '').' value="'.GETPOST($name).'"></td>';
+		print '<td><input size="'.$size.'" type="text" class="flat" name="'.$name.'"'.(in_array($name, array('iban', 'bic')) ? ' data-pastenospace="1" data-bankfield="'.$name.'"' : '').' value="'.GETPOST($name).'"></td>';
 		print '</tr>';
 	}
 

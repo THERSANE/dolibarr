@@ -350,6 +350,26 @@ function various_payment_prepare_head($object)
 }
 
 /**
+ *	Return the translations used by core/js/lib_bankaccount.js (live check of the IBAN and BIC fields), as a JSON
+ *	data block read by the script. Nothing is executed: the block only carries the texts in the language of the user.
+ *
+ *	@return	string		HTML of the data block
+ */
+function getBankFieldCheckLangs()
+{
+	global $langs;
+
+	$langs->load('banks');
+
+	$texts = array();
+	foreach (array('IbanFormatValid', 'IbanFormatNotValid', 'SwiftFormatValid', 'SwiftFormatNotValid', 'SwiftCountryDiffersFromIban') as $key) {
+		$texts[$key] = $langs->transnoentitiesnoconv($key);
+	}
+
+	return '<script type="application/json" id="bankfieldchecklangs">'.json_encode($texts, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT).'</script>'."\n";
+}
+
+/**
  *      Check SWIFT information for a bank account
  *
  *      @param  ?Account	$account    A bank account (used to get BIC/SWIFT)
