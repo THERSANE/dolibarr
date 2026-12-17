@@ -647,9 +647,16 @@ if (empty($reshook)) {
 								100,
 								0,
 								$lines[$i]->fk_unit,
+								/**********************************************************************
+								 * SPE THERSANE (1/2): slow mass billing of orders
+								 * noupdateafterinsertline = 1: totals are updated once, after the last line (see 2/2)
+								 **********************************************************************/
 								0,
 								'',
-								1	// Totals are updated once, after the last line
+								1
+								/**********************************************************************
+								 * FIN SPE THERSANE (1/2)
+								 **********************************************************************/
 							);
 							if ($result > 0) {
 								if (!empty($lines[$i]->extraparams)) {
@@ -693,7 +700,12 @@ if (empty($reshook)) {
 		$TAllFact = empty($createbills_onebythird) ? $TFact : $TFactThird;
 		$toselect = array();
 
-		// Update totals once per invoice: doing it after each line has a cost that grows with the square of the number of lines
+		/**********************************************************************
+		 * SPE THERSANE (2/2): slow mass billing of orders
+		 * Update totals once per invoice: doing it after each line has a cost that
+		 * grows with the square of the number of lines (99 orders, 731 lines: 28 s -> 9 s)
+		 * Candidate for a Dolibarr PR
+		 **********************************************************************/
 		if (!$error) {
 			foreach ($TAllFact as $tmpinvoice) {
 				if ($tmpinvoice->update_price(1, 'auto', 0, $mysoc) <= 0) {
@@ -702,6 +714,9 @@ if (empty($reshook)) {
 				}
 			}
 		}
+		/**********************************************************************
+		 * FIN SPE THERSANE (2/2)
+		 **********************************************************************/
 
 		if (!$error && $validate_invoices) {
 			$massaction = $action = 'builddoc';
