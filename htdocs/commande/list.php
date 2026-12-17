@@ -646,7 +646,10 @@ if (empty($reshook)) {
 								$array_options,
 								100,
 								0,
-								$lines[$i]->fk_unit
+								$lines[$i]->fk_unit,
+								0,
+								'',
+								1	// Totals are updated once, after the last line
 							);
 							if ($result > 0) {
 								if (!empty($lines[$i]->extraparams)) {
@@ -689,6 +692,16 @@ if (empty($reshook)) {
 		// Build doc with all invoices
 		$TAllFact = empty($createbills_onebythird) ? $TFact : $TFactThird;
 		$toselect = array();
+
+		// Update totals once per invoice: doing it after each line has a cost that grows with the square of the number of lines
+		if (!$error) {
+			foreach ($TAllFact as $tmpinvoice) {
+				if ($tmpinvoice->update_price(1, 'auto', 0, $mysoc) <= 0) {
+					$error++;
+					$errors[] = $tmpinvoice->error;
+				}
+			}
+		}
 
 		if (!$error && $validate_invoices) {
 			$massaction = $action = 'builddoc';
