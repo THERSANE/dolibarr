@@ -1475,7 +1475,7 @@ if ($id > 0) {
 		$tableprefix = preg_replace('/\..*$/', '.', $tablecode);
 	}
 	$reg = array();
-	if (empty($tableprefix) && preg_match('/SELECT ([a-z]\.)rowid/i', $sqlfields, $reg)) {
+	if (empty($tableprefix) && preg_match('/SELECT ([a-z]+\.)(?:rowid|id\s+as\s+rowid)\b/i', $sqlfields, $reg)) {
 		$tableprefix = $reg[1];
 	}
 
